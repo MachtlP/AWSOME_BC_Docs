@@ -22,6 +22,51 @@ flowchart LR
   X --> D[Dashboard]
 ```
 
+The same chain with the data at each step: what format it is stored in, which script writes it, and where it lives.
+
+```mermaid
+flowchart TB
+  subgraph RAW["1 · Raw — GRIB2 / provider files"]
+    A["HRDPS raw<br/>MSC Datamart<br/><small>GRIB2 · nwp_fetch.py<br/>S3 raw/hrdps/</small>"]
+    O["Station feeds<br/>AvCan, WB, Wiegele<br/><small>JSON / XML / HTML .gz · stations_fetch.py<br/>S3 raw/stations/</small>"]
+  end
+  subgraph DOWN["2 · Downscaled — NetCDF"]
+    B["HRDPS downscaled<br/>lapse-rate corrected cells<br/><small>*_cells.nc · hrdps_correct.py + lapse.py<br/>S3 corrected/hrdps/</small>"]
+  end
+  subgraph SMET["3 · Forcing — SMET"]
+    H["Semi-distributed<br/>hexagon x band SMETs<br/><small>smet_hex_v2.py</small>"]
+    G["Fully gridded<br/>one SMET per cell<br/><small>smet_grid.py</small>"]
+    S["Stations<br/>observations + HRDPS<br/><small>smet_stations.py</small>"]
+  end
+  subgraph SNP["4 · SNOWPACK — Zarr"]
+    M["SNOWPACK<br/>flat + 4 slopes<br/><small>snowpack.zarr · atoolchain</small>"]
+  end
+  subgraph XS["5 · xsnow — Zarr"]
+    P["Post-processing<br/>indices, PWL, datetags<br/><small>xsnowpack.zarr, simplified.zarr,<br/>datetags.json · atoolchain + xsnow</small>"]
+  end
+  subgraph WEB["6 · Dashboard — GeoJSON / JSON"]
+    X["Weather extras<br/>new snow, rain, wind, snowline<br/><small>geojson/*.json · geojson_extras.py</small>"]
+    D["Dashboard<br/><small>dcfg/operational.json · dcfg_semi.py<br/>site_publish.py → S3 / CloudFront</small>"]
+  end
+  A --> B
+  B --> H
+  B --> G
+  B --> S
+  O --> S
+  H --> M
+  G --> M
+  S --> M
+  M --> P
+  P --> X
+  X --> D
+  style RAW fill:#90a4ae2e,stroke:#90a4ae
+  style DOWN fill:#64b5f62e,stroke:#64b5f6
+  style SMET fill:#81c7842e,stroke:#81c784
+  style SNP fill:#ffb74d2e,stroke:#ffb74d
+  style XS fill:#ba68c82e,stroke:#ba68c8
+  style WEB fill:#f062922e,stroke:#f06292
+```
+
 ## 1. Daily schedule
 
 
