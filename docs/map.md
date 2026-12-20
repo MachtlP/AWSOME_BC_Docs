@@ -45,6 +45,32 @@ critical aspect counts.
 *Source: Stations.* One marker per station and slope (flat + 8 aspects). The marker label shows the value of the
 labelling variable (see the badge at the top right of the map). [List of stations →](operations.md)
 
+## Avalanche Problem Wedges { #problem-wedges }
+
+While [Avalanche Problem](panels.md#grain-type) colours the map, a hexagon, grid cell or station with several problems
+is split into **equal wedges**, one per problem.
+
+<div class="grid" markdown>
+
+![Avalanche problems over the Whistler area: hexagons and grid cells split into wedges](assets/images/map_problem_wedges.jpg)
+
+<div markdown>
+
+| Problems | Split |
+|---|---|
+| 1 | filled completely |
+| 2 | two halves |
+| 3 and more | thirds, quarters, … |
+
+- The **main problem is on the left**, the others follow clockwise.
+- **!** marks a **natural** problem. For now only the main problem can have one.
+- The **mountain icon** shows the main problem of each band.
+- With hexagons on the map, the small cells have no **!**. Switch off the hexagons under **Sources** to see it.
+- **Click** a point for its [timeline and weak layers](panels.md#problem-timeline).
+
+</div>
+</div>
+
 ## Wind Arrows
 
 Arrows appear while **Wind 24 h Mean** or **Gust 24 h Max** colours the map or has a class selected.

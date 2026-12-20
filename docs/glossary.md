@@ -5,6 +5,8 @@ Hover any of these terms elsewhere in the guide to see its short definition.
 | Term | Meaning |
 |---|---|
 | **ALP / TL / BTL** | Alpine / treeline / below treeline elevation bands. Limits per [operation](operations.md). |
+| **Artificial / natural** | Avalanche release with a trigger (e.g. a skier) / without one |
+| **AvAPro** | Method that detects avalanche problems in the simulated snow profiles. Experimental. |
 | **AWSOME** | Avalanche Warning Service Operational Meteo Environment: the open-source framework behind the dashboard |
 | **CCL** | Critical cut length: how easily a crack spreads in the weak layer |
 | **Datetag** | Burial date of a layer: the precipitation event that buried it |

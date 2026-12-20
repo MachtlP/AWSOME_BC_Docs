@@ -8,6 +8,11 @@
     [Snow Level MSC](panels.md#snlvl) panel is there for comparison. A profile built from the bands is an option for
     later.
 
+!!! warning "Avalanche problems are experimental"
+    Storm slab is almost always shown as natural, because its limits are still very wide. Wind slab and wet snow can
+    never be natural yet. Natural or artificial is known only for the main problem of a point.
+    [Details →](panels.md#grain-type)
+
 !!! bug "Station wind units"
     Some station wind feeds (AvCan, Whistler Blackcomb) appear to be in km/h but are read as m/s. Station winds then
     look about 3.6× too strong on the dashboard and in SNOWPACK.
@@ -32,6 +37,7 @@
 
 | Date | Change |
 |---|---|
+| 20 Dec 2026 | **Avalanche problems (experimental):** [Natural and Artificial bars](panels.md#grain-type), [wedges on the map](map.md#problem-wedges) for several problems at one point, and a [timeline](panels.md#problem-timeline) of the last 7 days and the forecast with the weak layers and their depth. |
 | 22 Nov 2026 | **LWC Index classes:** Unstable ≥ 1, Transitional ≥ 0.3, Rather Stable < 0.3, as on AWSOME's reference dashboard (was 3 / 1). |
 | 22 Nov 2026 | **Weather series:** with New Snow, Rain or Air Temperature colouring the map, the lower chart shows the last 5 days and the forecast. |
 | 20 Nov 2026 | **New stability colours:** dark purple → magenta → blue → slate, fading within each class, in place of the red-to-green scale. |

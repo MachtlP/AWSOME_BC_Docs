@@ -28,8 +28,19 @@ The map, the counts in all other panels and the hazard chart now show only those
 2. In **[Datetag](panels.md#datetag)**, click the burial date of the layer, e.g. *2026-10-24*.
 3. Step through time with ++shift+left++ / ++shift+right++. You see where that layer is the critical one and how its
    stability changes.
-4. Check **[Avalanche Problem](panels.md#grain-type)** for its grain type (e.g. SH, FC) and the
-   [hazard chart](panels.md#hazard-chart) for how deep it is.
+4. Check the [hazard chart](panels.md#hazard-chart) for how deep it is and, by the dot colour, its
+   [grain type](panels.md#grain-type) (e.g. SH, FC).
+
+## …See Which Avalanche Problems Are Around, and Which Layer Causes Them?
+
+1. In **[Avalanche Problem](panels.md#grain-type)**, click :material-brush-variant: **Classify**. The map shows the
+   [problems as wedges](map.md#problem-wedges).
+2. The lower chart shows how [each problem developed](panels.md#problem-timeline) over the last 7 days and what the
+   forecast brings.
+3. Click a point. The tab **Avalanche Problems** names its weak layers with burial date and depth in cm.
+4. Switch the aspect with **N E S W F** to compare slopes.
+
+The problems are experimental. Check them against the stability panels and your own observations.
 
 ## …Check for a Wet-Snow Cycle?
 

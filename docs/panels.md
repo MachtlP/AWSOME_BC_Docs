@@ -10,7 +10,7 @@ the panel tells you and how to read it. The technical details are folded away at
 **Weather Data:** [New Snow 24 h](#hn24) · [New Snow 48 h](#hn48) · [Snow Height](#hs) · [Rain 24 h](#rain24) ·
 [Wind 24 h Mean](#vw24) · [Wind Direction 24 h](#dw24) · [Gust 24 h Max](#gust24) · [Air Temperature](#ta) ·
 [Snowline](#snowline) · [Snow Level MSC](#snlvl) ·
-**Charts:** [Hazard Chart](#hazard-chart) · [Weather Series](#weather-series) · [Time Series](#time-series) ·
+**Charts:** [Hazard Chart](#hazard-chart) · [Avalanche Problem Timeline](#problem-timeline) · [Weather Series](#weather-series) · [Time Series](#time-series) ·
 **Map:** [Snowpack Summary](#snowpack-summary)
 </div>
 
@@ -321,16 +321,40 @@ mid-afternoon). The main inputs are:
 
 ### Avalanche Problem { #grain-type }
 
-!!! info "Coming soon"
-    The panel is greyed out until the simulations deliver an avalanche problem. For now every point counts as
-    *Without specification*.
+!!! warning "Experimental, not validated"
+    The problems come from **AvAPro**, a method that is still in development. Use them as a second opinion, not as an
+    avalanche problem assessment.
 
-**What it will tell you:** which avalanche problem type each point shows. Each problem takes the colour of its
-typical grain type:
+**What it tells you:** which avalanche problems the simulated snowpack of each point shows, and whether avalanches
+could release naturally or need a trigger. Each problem takes the colour of its typical grain type:
 
 <span class="chip c-pp">Storm Slab (PP)</span> <span class="chip c-rg">Wind Slab (RG)</span>
 <span class="chip c-mf">Wet Snow (MF)</span> <span class="chip c-fc">Persistent Weak Layer (FC)</span>
 <span class="chip c-dh">Deep Persistent Weak Layer (DH)</span>
+
+**How to read it**
+
+Each problem has two bars with the number of points:
+
+| Bar | Meaning |
+|---|---|
+| **Natural !** | avalanches could release on their own |
+| **Artificial** | a trigger is needed, e.g. a skier |
+
+- Click a **bar** to show only those points. Click the **problem name** for both bars.
+- **On the map**, a point with several problems is split into one wedge per problem. The main problem is on the left
+  and **!** marks a natural one. [How to read the wedges →](map.md#problem-wedges)
+- **Over time:** with this panel set to **Classify**, the lower chart shows the last 7 days and the forecast.
+  [Avalanche Problem Timeline →](#problem-timeline)
+- **Without specification** means no problem, or not evaluated (e.g. less than 40 cm of snow).
+
+!!! info "Limits to keep in mind"
+    - **Storm slab is almost always natural.** Its limits are still very wide. Don't read much into the split between
+      natural and artificial for this problem.
+    - **Wind slab and wet snow are never natural.** AvAPro has no rule for it yet, so their *Natural !* bar is always
+      0. That doesn't mean natural avalanches are ruled out.
+    - **The bars count only the main problem of each point**, and a natural problem is always picked first. Further
+      problems show up as wedges on the map, without a **!**.
 
 ??? abstract "Grain type codes"
     | Code | Grain type | Colour | | Code | Grain type | Colour |
@@ -342,8 +366,16 @@ typical grain type:
     | DH | depth hoar | <span class="chip" style="background:#0078ff;color:#fff">DH</span> | | MFcr | melt-freeze crust | <span class="chip" style="background:#addd8e">MFcr</span> |
     | | | | | IF | ice formation | <span class="chip" style="background:#a3ddbb">IF</span> |
 
-    Persistent grain types (SH, DH, FC, FCxr) can keep a weak layer reactive for weeks. Key:
-    `snowpack.avalanche_problem` (grain type of the critical layer: `snowpack.<index>.grainType`).
+    Persistent grain types (SH, DH, FC, FCxr) can keep a weak layer reactive for weeks. Grain type of the critical
+    layer: `snowpack.<index>.grainType`.
+
+??? abstract "Technical details"
+    | | |
+    |---|---|
+    | Keys | `snowpack.avalanche_problems` (all, main first), `snowpack.avalanche_problem` (main), `snowpack.avalanche_problem_level` (level of the main one: `natural` or `trigger`) |
+    | Method | AvAPro v3: rules on strength, critical crack length and time to natural failure of weak layers found in the SNOWPACK profiles; wind slab from drifting wind and surface snow, wet snow from liquid water |
+    | Time | the highest level of the half day (AM or PM, local time) the shown time falls in |
+    | Colour | several aspects or bands in one cell: natural before artificial, then deep persistent, persistent, wet snow, wind slab, storm slab |
 
 ---
 
@@ -716,6 +748,49 @@ highest share of Poor to see where it is most reactive.
     | Diamond | median of the shown points at the dashboard time (from the time series) |
     | Differences from Herla et al. | Herla et al. use Punstable for likelihood, flat-field profiles at treeline only, and separate storm (layers buried < 5 days) from persistent problems automatically. Here the y-axis follows the classifying index, every aspect and band is a point, and you separate problems yourself with the Datetag filter. |
     | References | Statham, G. et al. (2018): A conceptual model of avalanche hazard. *Natural Hazards* 90, 663–691. · Herla, F., Haegeli, P., Horton, S. and Mair, P. (2025): A quantitative module of avalanche hazard – comparing forecaster assessments of storm and persistent slab avalanche problems with information derived from distributed snowpack simulations. *NHESS* 25, 625–646. [doi:10.5194/nhess-25-625-2025](https://doi.org/10.5194/nhess-25-625-2025) (preprint: [doi:10.5194/egusphere-2024-871](https://doi.org/10.5194/egusphere-2024-871)) |
+
+### Avalanche Problem Timeline { #problem-timeline }
+
+**What it tells you:** when each avalanche problem appeared and faded over the last **7 days**, and what the
+**forecast** brings. It replaces the hazard chart while [Avalanche Problem](#grain-type) colours the map.
+
+**All shown points**
+
+![Share of the shown points with each avalanche problem, 12 to 21 December 2026](assets/images/problem_timeline_share.jpg)
+
+- One row per problem. The bar height is the **share of the shown points** with that problem. The text above the
+  chart says what a full row stands for (here 40 %).
+- **Hatched** = the natural part. **Shaded** = forecast. **Black line** = the time shown on the map.
+- Filters apply: select an aspect or a band, and the chart shows only those points.
+- Move over the chart to read the values at any time.
+
+**One point: which weak layer is it?**
+
+Click a point on the map. The tab **Avalanche Problems** shows its own timeline, with the weak layers behind the
+problems:
+
+![Avalanche problems and weak layers of one grid cell in the Banff area](assets/images/problem_timeline_point.jpg)
+
+- **Each weak layer has its own bar**, named after its grain type and burial date, e.g. *FC, buried 8 Dec*. The
+  numbers are its **depth in cm**.
+- **!** marks the times when the problem is natural.
+- The buttons **N E S W F** show the same place on another aspect (F = flat).
+- **One layer can appear under two problems.** Here the layer buried on 8 December counts as storm slab while it lies
+  under new storm snow, and later as a persistent weak layer.
+- Wind slab and wet snow have no weak layer, so their bars have no depth.
+- At most three layers are drawn per problem, the ones that last longest. Any others are listed below them.
+
+!!! note "Small differences from the map"
+    The timeline shows every 3-hour step. The map shows the highest level of the half day, so it can show a problem
+    a few hours earlier or later than the timeline.
+
+??? abstract "Technical details"
+    | | |
+    |---|---|
+    | File | `<source>/problem_series.json`, written by the daily run from AvAPro's output |
+    | Steps | 3 h; from 7 days before the last nowcast step to the end of the forecast |
+    | Depth | depth of the weak layer below the snow surface |
+    | Days | local time of the dashboard (Pacific); the text below also gives UTC |
 
 ### Weather Series { #weather-series }
 
