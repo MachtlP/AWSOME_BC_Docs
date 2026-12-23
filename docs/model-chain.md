@@ -78,7 +78,7 @@ flowchart TB
 ## 1. Daily schedule
 
 
-A timer on the worker starts the daily run at 10:00 UTC (03:00 MT), with a retry two hours later. It uses that day's
+A timer on the worker starts the daily run at 10:00 UTC (04:00 MT), with a retry two hours later. It uses that day's
 **06Z HRDPS run** and processes hexagons first, then the full grid, then stations, so a problem further down never
 holds back the hexagons. Each part is published as soon as it is done: main first, then the Banff, MWHS and Whistler
 sites, then dev. All of them get hexagons, grid and stations. The worker switches itself off after the run.
@@ -100,7 +100,7 @@ sites, then dev. All of them get hexagons, grid and stations. The worker switche
 
 - **Model:** ECCC/MSC **HRDPS**, 2.5 km, 4 runs per day (00/06/12/18Z), hourly leads 0–48.
 - **Source:** MSC Datamart. The daily run fetches its own 06Z run. A second job at 09:20 UTC
-  (02:20 MT) archives every other complete run once.
+  (03:20 MT) archives every other complete run once.
 - **Clip:** a BC/Alberta box (−132…−110° lon, 48…57° lat), cut on the native rotated grid. Values are not changed.
 - **Variables (SNOWPACK forcing):** 2 m air temperature (TA), 2 m relative humidity (RH), 10 m wind speed (VW) and
   direction (DW), incoming shortwave (ISWR) and longwave (ILWR) radiation, precipitation (PSUM, WEonG APCP).
