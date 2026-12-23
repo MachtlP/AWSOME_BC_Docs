@@ -18,7 +18,7 @@
     look about 3.6× too strong on the dashboard and in SNOWPACK.
 
 !!! info "Station history"
-    The hourly station download has been running since 10 Nov 2026. Earlier station hours come only from the
+    The station download has been running since 10 Nov 2026 (every 6 h since 26 Nov). Earlier station hours come only from the
     providers' live windows (AvCan about 7 days, Wiegele 26 h). Before that, HRDPS is used.
 
 !!! bug "Mt St Anne"
@@ -38,6 +38,9 @@
 | Date | Change |
 |---|---|
 | 20 Dec 2026 | **Avalanche problems (experimental):** [Natural and Artificial bars](panels.md#grain-type), [wedges on the map](map.md#problem-wedges) for several problems at one point, and a [timeline](panels.md#problem-timeline) of the last 7 days and the forecast with the weak layers and their depth. |
+| 27 Nov 2026 | **Time series and profiles** no longer depend on the machine that runs the model. The first request after a quiet spell can take about 15 s. |
+| 26 Nov 2026 | **[Snowpack Summary](panels.md#snowpack-summary):** names up to three critical layers and always reports wet snow. |
+| 25 Nov 2026 | **[Snowpack Summary](panels.md#snowpack-summary)** at the bottom of the map and a **[Snow Height](panels.md#hs)** panel. |
 | 22 Nov 2026 | **LWC Index classes:** Unstable ≥ 1, Transitional ≥ 0.3, Rather Stable < 0.3, as on AWSOME's reference dashboard (was 3 / 1). |
 | 22 Nov 2026 | **Weather series:** with New Snow, Rain or Air Temperature colouring the map, the lower chart shows the last 5 days and the forecast. |
 | 20 Nov 2026 | **New stability colours:** dark purple → magenta → blue → slate, fading within each class, in place of the red-to-green scale. |

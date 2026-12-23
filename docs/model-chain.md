@@ -19,7 +19,9 @@ flowchart LR
   S --> M
   M --> P[Post-processing<br/>indices, PWL, datetags]
   P --> X[Weather extras<br/>new snow, rain, wind, snowline]
+  P --> V[AvAPro<br/>avalanche problems]
   X --> D[Dashboard]
+  V --> D
 ```
 
 The same chain with the data at each step: what format it is stored in, which script writes it, and where it lives.
@@ -44,6 +46,9 @@ flowchart TB
   subgraph XS["5 · xsnow — Zarr"]
     P["Post-processing<br/>indices, PWL, datetags<br/><small>xsnowpack.zarr, simplified.zarr,<br/>datetags.json · atoolchain + xsnow</small>"]
   end
+  subgraph AVA["AvAPro — Zarr / JSON"]
+    V["Avalanche problems<br/><small>avaprob.zarr, problem_series.json<br/>avapro_step.py</small>"]
+  end
   subgraph WEB["6 · Dashboard — GeoJSON / JSON"]
     X["Weather extras<br/>new snow, rain, wind, snowline<br/><small>geojson/*.json · geojson_extras.py</small>"]
     D["Dashboard<br/><small>dcfg/operational.json · dcfg_semi.py<br/>site_publish.py → S3 / CloudFront</small>"]
@@ -58,21 +63,25 @@ flowchart TB
   S --> M
   M --> P
   P --> X
+  P --> V
   X --> D
+  V --> D
   style RAW fill:#90a4ae2e,stroke:#90a4ae
   style DOWN fill:#64b5f62e,stroke:#64b5f6
   style SMET fill:#81c7842e,stroke:#81c784
   style SNP fill:#ffb74d2e,stroke:#ffb74d
   style XS fill:#ba68c82e,stroke:#ba68c8
+  style AVA fill:#e573732e,stroke:#e57373
   style WEB fill:#f062922e,stroke:#f06292
 ```
 
 ## 1. Daily schedule
 
 
-A timer on the worker starts the daily run early in the morning (10:00 UTC), with a retry later. It uses that day's
+A timer on the worker starts the daily run at 10:00 UTC (03:00 MT), with a retry two hours later. It uses that day's
 **06Z HRDPS run** and processes hexagons first, then the full grid, then stations, so a problem further down never
-holds back the hexagons. Main is published after dev in the same run; stations are on dev only for now.
+holds back the hexagons. Each part is published as soon as it is done: main first, then the Banff, MWHS and Whistler
+sites, then dev. All of them get hexagons, grid and stations. The worker switches itself off after the run.
 
 | Step | What happens |
 |---|---|
@@ -81,14 +90,17 @@ holds back the hexagons. Main is published after dev in the same run; stations a
 | smet | Assemble the hourly forcing per point (nowcast + 48 h forecast), refuse to run on gaps |
 | model | `atoolchain` per domain: SNOWPACK and AWSOME's post-processing |
 | extras | Weather values for the dashboard filters |
-| dcfg / publish | Dashboard config, upload to dev then main |
-| warm / state | Pre-load the API caches; save the snowpack state for the next day |
+| avapro | AvAPro: avalanche problems per point and the 7-day timeline |
+| dcfg / publish | Dashboard config, upload to main, the one-operation sites and dev |
+| warm / state | Check the API and profiles; save the snowpack state for the next day |
+| serve | Last, after all three parts: hand the new data to the time series and profile services |
 
 ## 2. HRDPS raw
 
 
 - **Model:** ECCC/MSC **HRDPS**, 2.5 km, 4 runs per day (00/06/12/18Z), hourly leads 0–48.
-- **Source:** MSC Datamart. The fetcher checks every 30 min and archives each complete run once.
+- **Source:** MSC Datamart. The daily run fetches its own 06Z run. A second job at 09:20 UTC
+  (02:20 MT) archives every other complete run once.
 - **Clip:** a BC/Alberta box (−132…−110° lon, 48…57° lat), cut on the native rotated grid. Values are not changed.
 - **Variables (SNOWPACK forcing):** 2 m air temperature (TA), 2 m relative humidity (RH), 10 m wind speed (VW) and
   direction (DW), incoming shortwave (ISWR) and longwave (ILWR) radiation, precipitation (PSUM, WEonG APCP).
@@ -154,8 +166,8 @@ Side products for the dashboard, not used by SNOWPACK:
 - One point per station, at the station's elevation.
 - Per field and hour the first valid value wins: **station observation → HRDPS** (nearest cell, moved to the station
   elevation; precipitation +5 % per 100 m). Radiation comes from HRDPS unless the station measures it.
-- Station data is downloaded **every hour** (at :40 UTC) and archived, so short provider windows (Wiegele keeps
-  26 h) are not lost.
+- Station data is downloaded **every 6 h** (00:40, 06:40, 12:40 and 18:40 UTC) and archived, so short provider
+  windows (Wiegele keeps 26 h) are not lost.
 - Quality control as in last season's notebooks (e.g. RH < 5 % counts as missing).
 - 8 aspects at 38° plus flat.
 
@@ -174,7 +186,7 @@ Side products for the dashboard, not used by SNOWPACK:
 - AWSOME's `atoolchain` runs SNOWPACK for each domain with the `nwp` flavour, precipitation-driven (no snow depth
   assimilation).
 - **Slopes:** flat plus 38° N/E/S/W from the same weather series (stations: 8 aspects).
-- **Resume:** every day continues from yesterday's saved snow state. The last three days are recomputed with the
+- **Resume:** every day continues from yesterday's saved snow state. The last 24 h are recomputed with the
   newest analysis, then the forecast is added.
 - **Output:** `snowpack.zarr` (time series, every 3 h) and `xsnowpack.zarr` (full layer profiles).
 
@@ -203,6 +215,11 @@ snowpackbc then adds:
 
 - **Weather extras** (`geojson_extras.py`): new snow 24/48 h, rain 24 h, wind, gust, air temperature, snowline, MSC
   snow level. See [Weather Data](panels.md#weather-data).
+- **Avalanche problems** (`avapro_step.py`): **AvAPro v3** reads the full layer profiles (`xsnowpack.zarr`) of every
+  hexagon band, grid cell and station and finds storm slab, wind slab, wet snow, persistent and deep persistent
+  problems. It continues from the day before, like SNOWPACK. Experimental, not validated. See
+  [Avalanche Problem](panels.md#grain-type) and the
+  [method](https://machtlp.github.io/AWSOMEBC_Infrastructure/avapro/){target=_blank}.
 - **Dashboard config**: semi-distributed display, the aspect / elevation rose ("Location"), weather filters,
   classification by Sk38_CCL by default.
 
@@ -211,7 +228,8 @@ snowpackbc then adds:
 
 - A static site (AWSOME's dashboard frontend `albina-admin-gui` with the snowpackbc patches) is served from S3 behind
   CloudFront.
-- Time series and profile views come from AWSOME's API and nivix on the worker.
+- Time series and profile views come from AWSOME's API and nivix, which run on AWS Lambda. The first request after a
+  quiet spell can take about 15 s.
 - **Dev** gets new features first; **main** follows once checked.
 
 See [Get Started](get-started.md).

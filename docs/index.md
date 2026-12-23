@@ -99,6 +99,9 @@ All three use the same weather input. They differ in where SNOWPACK runs. [How i
 
 - **Dashboard:** [snowpackbc.com](https://snowpackbc.com) (main, the checked version) ·
   [dev.snowpackbc.com](https://dev.snowpackbc.com) (new features first)
+- **One operation only:** [banff](https://banff.snowpackbc.com), [mwhs](https://mwhs.snowpackbc.com) and
+  [whistler](https://whistler.snowpackbc.com).snowpackbc.com. Same data as main. They still show the older
+  [Avalanche Problem](panels.md#grain-type) panel.
 - **AWSOME:** [GitLab group](https://gitlab.com/avalanche-warning) ·
   [wiki](https://gitlab.com/groups/avalanche-warning/-/wikis/home) ·
   [Understanding AWSOME](https://gitlab.com/groups/avalanche-warning/-/wikis/home/Tutorials/Understanding-AWSOME)

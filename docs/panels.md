@@ -325,6 +325,11 @@ mid-afternoon). The main inputs are:
     The problems come from **AvAPro**, a method that is still in development. Use them as a second opinion, not as an
     avalanche problem assessment.
 
+!!! note "Banff, MWHS and Whistler sites"
+    The one-operation sites (e.g. whistler.snowpackbc.com) still show the older panel: one bar per problem, no
+    Natural / Artificial split, no wedges and no timeline. The description below is for
+    [snowpackbc.com](https://snowpackbc.com).
+
 **What it tells you:** which avalanche problems the simulated snowpack of each point shows, and whether avalanches
 could release naturally or need a trigger. Each problem takes the colour of its typical grain type:
 
